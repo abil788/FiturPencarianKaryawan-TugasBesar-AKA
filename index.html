@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HR Employee Finder</title>
+  <link rel="stylesheet" href="style.css?v=5">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="isi">
+      <div class="logo">
+        <span class="logo-kotak">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+        </span>
+        HR EMPLOYEE FINDER
+      </div>
+      <h1>Cari Karyawan berdasarkan Employee ID</h1>
+      <p>Temukan data karyawan dengan algoritma Linear Search atau Binary Search.
+         Setiap pencarian menampilkan jumlah langkah dan waktu eksekusinya.</p>
+    </div>
+  </header>
+
+  <main class="isi">
+
+    <!-- ===== TAB ===== -->
+    <div class="tab">
+      <button class="tab-btn aktif" data-tab="panelCari">Cari Karyawan</button>
+      <button class="tab-btn" data-tab="panelBenchmark">Benchmark</button>
+    </div>
+
+    <!-- ===== PANEL 1: PENCARIAN ===== -->
+    <section id="panelCari" class="kartu">
+
+      <div class="muat">
+        <div class="dataset-info">
+          <span class="dataset-ikon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>
+          </span>
+          <div>
+            <div class="label kecil-margin">Dataset karyawan</div>
+            <span id="statusData" class="status-dataset">Memuat dataset...</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="label">Algoritma Pencarian</p>
+      <div class="pilihan-algo">
+        <button class="algo aktif" data-algo="linear">
+          <strong>Linear Search (Iteratif)</strong>
+          <span>Menelusuri setiap baris dari awal data sampai Employee ID ditemukan. Tidak butuh data terurut.</span>
+          <div class="badge-baris"><em class="badge">O(n)</em></div>
+        </button>
+        <button class="algo" data-algo="binary">
+          <strong>Binary Search (Rekursif)</strong>
+          <span>Membagi data menjadi dua bagian di setiap langkah. Data harus diurutkan berdasarkan Employee ID terlebih dahulu.</span>
+          <div class="badge-baris"><em class="badge">O(log n)</em><em class="badge ungu">data diurutkan dulu</em></div>
+        </button>
+      </div>
+
+      <div class="baris-cari">
+        <div class="kolom-input">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+          <input type="text" id="inputId" placeholder="Masukkan Employee ID, contoh: 1427" inputmode="numeric">
+        </div>
+        <button id="btnCari" class="tombol-cari">Cari</button>
+      </div>
+      <p id="pesanError" class="error" hidden></p>
+
+      <div id="catatanBinary" class="catatan ungu" hidden></div>
+
+      <div id="areaHasil" hidden>
+        <div class="statistik">
+          <div class="stat biru"><small>JUMLAH LANGKAH</small><b id="statLangkah">-</b></div>
+          <div class="stat ungu"><small>WAKTU EKSEKUSI</small><b id="statWaktu">-</b></div>
+          <div class="stat abu"><small>UKURAN DATA (n)</small><b id="statData">-</b></div>
+        </div>
+        <div id="kotakHasil" class="hasil ada">
+          <h3 id="judulHasil"></h3>
+          <div id="detailHasil" class="detail"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catatanStrategy" class="catatan abu">
+      <strong>Strategy Pattern</strong><br>
+      Kedua algoritma punya bentuk (kontrak) yang sama, yaitu method <code>cari(data, target)</code>,
+      sehingga bisa dipilih dan ditukar dari menu di atas tanpa mengubah kode pemanggil.
+    </section>
+
+    <!-- ===== PANEL 2: BENCHMARK ===== -->
+    <section id="panelBenchmark" class="kartu" hidden>
+      <p class="label">Uji performa (data di-sampling dari dataset asli)</p>
+      <p class="kecil">6 ukuran data (n = 100 sampai 1000) x 3 skenario. Best: Linear = data pertama, Binary = data tengah.
+         Average: 200 target acak yang ada di data. Worst: ID yang tidak ada di data.</p>
+      <button id="btnBenchmark" class="tombol-cari">Jalankan benchmark</button>
+      <span id="statusBench" class="status"></span>
+
+      <div id="areaBench" hidden>
+        <div class="pilih-skenario">
+          <button class="skenario" data-skenario="best">Best case</button>
+          <button class="skenario aktif" data-skenario="average">Average case</button>
+          <button class="skenario" data-skenario="worst">Worst case</button>
+        </div>
+        <div class="grafik"><canvas id="grafikWaktu"></canvas></div>
+        <div class="grafik"><canvas id="grafikLangkah"></canvas></div>
+
+        <h3>Biaya pengurutan di depan Binary Search</h3>
+        <div class="tabel-bungkus"><table id="tabelSort"></table></div>
+
+              </div>
+    </section>
+  </main>
+
+  <footer>HR Employee Finder - Employee/HR Dataset (Kaggle), data sintetis</footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="data.js?v=5"></script>
+  <script src="dataset.js?v=5"></script>
+  <script src="algoritma.js?v=5"></script>
+  <script src="app.js?v=5"></script>
+  <script>
+    // Kalau app.js gagal jalan, tampilkan pesan singkat
+    if (!window.APP_SIAP) {
+      const s = document.getElementById("statusData");
+      s.textContent = "Aplikasi gagal dimuat. Coba muat ulang halaman (Ctrl+F5).";
+      s.classList.add("gagal");
+    }
+  </script>
+</body>
+</html>
