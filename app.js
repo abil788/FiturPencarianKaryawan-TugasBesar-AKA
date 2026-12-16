@@ -13,8 +13,8 @@ const semuaData = bacaKaryawan(CSV_TEXT);   // CSV_TEXT ada di dataset.js
 const pencari = new Pencari(semuaData);     // Pencari ada di algoritma.js
 let kunciAlgo = "linear";
 
-// Semua waktu ditampilkan dalam milidetik (ms)
-function ms(x) { return x.toFixed(6); }
+// Semua waktu ditampilkan dalam mikrodetik (µs) — 1 ms = 1000 µs
+function us(x) { return (x * 1000).toFixed(2); }
 
 $("statusData").textContent = "Dataset: " + semuaData.length + " karyawan dimuat dari employee_data.csv";
 
@@ -43,7 +43,7 @@ document.querySelectorAll(".algo").forEach((kartu) => {
     const catatan = $("catatanBinary");
     catatan.hidden = kunciAlgo !== "binary";
     catatan.textContent = "Binary Search butuh data terurut, jadi data diurutkan dulu dengan merge sort " +
-      "(" + ms(pencari.waktuSortMs) + " ms).";
+      "(" + us(pencari.waktuSortMs) + " \u00B5s).";
   });
 });
 
@@ -64,7 +64,7 @@ function jalankanPencarian() {
 
   $("areaHasil").hidden = false;
   $("statLangkah").textContent = h.langkah;
-  $("statWaktu").textContent = ms(h.waktuMs) + " ms";
+  $("statWaktu").textContent = us(h.waktuMs) + " \u00B5s";
   $("statData").textContent = h.jumlahData;
   $("kotakHasil").className = "hasil " + (h.karyawan ? "ada" : "tidak");
   $("detailHasil").innerHTML = "";
@@ -250,10 +250,10 @@ function gambarGrafik() {
   const teoriData = (algo) => UKURAN.map((n) => teori(skenarioTampil, algo, n));
   const biru = "#1f4e9c", oranye = "#c2410c";
 
-  gambarGaris($("grafikWaktu"), "Waktu eksekusi per pencarian (" + skenarioTampil + " case)", "Waktu (ms)", [
-    { label: "Linear Search", data: nilai("linear", "waktuMs"), warna: biru },
-    { label: "Binary Search", data: nilai("binary", "waktuMs"), warna: oranye },
-  ], (v) => v.toFixed(6));
+  gambarGaris($("grafikWaktu"), "Waktu eksekusi per pencarian (" + skenarioTampil + " case)", "Waktu per pencarian (\u00B5s)", [
+    { label: "Linear Search", data: nilai("linear", "waktuMs").map((v) => v * 1000), warna: biru },
+    { label: "Binary Search", data: nilai("binary", "waktuMs").map((v) => v * 1000), warna: oranye },
+  ], (v) => (v === 0 ? "0" : v.toFixed(2)));
 
   gambarGaris($("grafikLangkah"), "Jumlah langkah: percobaan vs teori (" + skenarioTampil + " case)", "Jumlah perbandingan", [
     { label: "Linear (percobaan)", data: nilai("linear", "langkah"), warna: biru },
@@ -284,21 +284,21 @@ function isiTabelHasil() {
   const t = $("tabelHasil");
   t.innerHTML = "";
   isiBaris(t, ["n", "Linear: langkah", "Linear: teori", "Binary: langkah", "Binary: teori",
-    "Linear: waktu (ms)", "Binary: waktu (ms)"], "th");
+    "Linear: waktu (\u00B5s)", "Binary: waktu (\u00B5s)"], "th");
   for (const n of UKURAN) {
     const l = ambil(n, "linear", skenarioTampil), b = ambil(n, "binary", skenarioTampil);
     isiBaris(t, [n, l.langkah.toFixed(1), teori(skenarioTampil, "linear", n).toFixed(1),
       b.langkah.toFixed(2), teori(skenarioTampil, "binary", n).toFixed(2),
-      ms(l.waktuMs), ms(b.waktuMs)], "td");
+      us(l.waktuMs), us(b.waktuMs)], "td");
   }
 }
 
 function isiTabelSort() {
   const t = $("tabelSort");
   t.innerHTML = "";
-  isiBaris(t, ["n", "Waktu sort (ms)", "Linear avg (ms)", "Binary avg (ms)", "Impas (x pencarian)"], "th");
+  isiBaris(t, ["n", "Waktu sort (\u00B5s)", "Linear avg (\u00B5s)", "Binary avg (\u00B5s)", "Impas (x pencarian)"], "th");
   for (const b of biayaSort) {
-    isiBaris(t, [b.n, ms(b.sortMs), ms(b.linearMs), ms(b.binaryMs), b.impas], "td");
+    isiBaris(t, [b.n, us(b.sortMs), us(b.linearMs), us(b.binaryMs), b.impas], "td");
   }
 }
 
