@@ -77,16 +77,16 @@ function gabung(kiri, kanan) {
 }
 
 /* ---------- 3. PENGUKUR WAKTU ----------
-   Satu pencarian cuma beberapa mikrodetik, terlalu cepat untuk timer browser.
-   Jadi fungsinya dijalankan berulang kali, lalu total waktunya dibagi jumlah ulangan.
-   Hasil = mikrodetik (µs) per satu panggilan.
-   Ada satu putaran pemanasan dulu supaya hasil tidak ikut menghitung waktu "pemanasan" browser. */
+   Satu pencarian terlalu cepat untuk timer browser, jadi fungsinya dijalankan berulang kali,
+   lalu total waktunya dibagi jumlah ulangan.
+   Hasil = MILIDETIK (ms) per satu panggilan.
+   Ada satu putaran pemanasan dulu supaya hasil tidak ikut menghitung waktu pemanasan browser. */
 function ukurWaktu(fungsi, ulang) {
-  for (let i = 0; i < ulang; i++) fungsi();      // pemanasan: browser mengoptimalkan kode dulu (tidak diukur)
+  for (let i = 0; i < ulang; i++) fungsi();      // pemanasan (tidak diukur)
   const mulai = performance.now();
   for (let i = 0; i < ulang; i++) fungsi();
   const selesai = performance.now();
-  return ((selesai - mulai) * 1000) / ulang;     // ms -> µs, lalu dibagi ulang
+  return (selesai - mulai) / ulang;              // total ms dibagi jumlah ulangan
 }
 
 /* ---------- 4. PENCARI (konteks Strategy) ----------
@@ -109,11 +109,11 @@ class Pencari {
   cari(id) {
     const data = this.strategi.butuhTerurut ? this.dataTerurut : this.dataAsli;
     const hasil = this.strategi.cari(data, id);
-    const waktuUs = ukurWaktu(() => this.strategi.cari(data, id), 10000);
+    const waktuMs = ukurWaktu(() => this.strategi.cari(data, id), 10000);
     return {
       karyawan: hasil.index >= 0 ? data[hasil.index] : null,
       langkah: hasil.langkah,
-      waktuUs: waktuUs,
+      waktuMs: waktuMs,
       jumlahData: data.length,
       namaAlgoritma: this.strategi.nama,
     };
