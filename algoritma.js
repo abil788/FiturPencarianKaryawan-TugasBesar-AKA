@@ -1,61 +1,33 @@
-﻿/* ---------- 1. STRATEGY PATTERN ----------
-   Semua algoritma punya "bentuk" yang sama: method cari(data, target)
-   yang mengembalikan { index, langkah }.  index = -1 berarti tidak ketemu.
-   Karena bentuknya sama, algoritma bisa ditukar tanpa mengubah kode pemanggil. */
-
-// --- Algoritma 1: Linear Search (ITERATIF = pakai perulangan for) ---
-class LinearSearch {
-  constructor() {
-    this.nama = "Linear Search";
-    this.butuhTerurut = false;
-  }
-  cari(data, target) {
-    let langkah = 0;
-    for (let i = 0; i < data.length; i++) {
-      langkah++;                         // periksa 1 elemen
-      if (data[i].id === target) {
-        return { index: i, langkah: langkah };
-      }
+﻿function linearSearch(data, target) {
+  let langkah = 0;
+  for (let i = 0; i < data.length; i++) {
+    langkah++;
+    if (data[i].id === target) {
+      return { index: i, langkah };
     }
-    return { index: -1, langkah: langkah };
   }
+  return { index: -1, langkah };
 }
 
-// --- Algoritma 2: Binary Search (REKURSIF = fungsi memanggil dirinya sendiri) ---
-// Data HARUS sudah terurut berdasarkan id.
-// Memakai batas kiri/kanan (bukan memotong array) supaya tetap cepat.
-class BinarySearch {
-  constructor() {
-    this.nama = "Binary Search";
-    this.butuhTerurut = true;
+function binarySearch(data, target, kiri = 0, kanan = data.length - 1, langkah = 0) {
+  if (kiri > kanan) {
+    return { index: -1, langkah };
   }
-  cari(data, target) {
-    return this.cariRekursif(data, target, 0, data.length - 1, 0);
-  }
-  cariRekursif(data, target, kiri, kanan, langkah) {
-    if (kiri > kanan) {                  // wilayah kosong -> tidak ketemu
-      return { index: -1, langkah: langkah };
-    }
-    const tengah = Math.floor((kiri + kanan) / 2);
-    langkah++;                           // periksa elemen tengah
-    const idTengah = data[tengah].id;
-    if (idTengah === target) {
-      return { index: tengah, langkah: langkah };
-    }
-    if (idTengah < target) {             // target ada di sisi kanan
-      return this.cariRekursif(data, target, tengah + 1, kanan, langkah);
-    }
-    return this.cariRekursif(data, target, kiri, tengah - 1, langkah);  // sisi kiri
+  const tengah = Math.floor((kiri + kanan) / 2);
+  if (data[tengah].id === target) {
+    return { index: tengah, langkah: langkah + 1 };
+  } else if (data[tengah].id < target) {
+    return binarySearch(data, target, tengah + 1, kanan, langkah + 1);
+  } else {
+    return binarySearch(data, target, kiri, tengah - 1, langkah + 1);
   }
 }
 
 const DAFTAR_ALGORITMA = {
-  linear: new LinearSearch(),
-  binary: new BinarySearch(),
+  linear: { nama: "Linear Search", butuhTerurut: false, cari: linearSearch },
+  binary: { nama: "Binary Search", butuhTerurut: true, cari: binarySearch },
 };
 
-/* ---------- 2. MERGE SORT buatan sendiri ----------
-   Dipakai untuk mengurutkan data berdasarkan id SEBELUM Binary Search. */
 function mergeSort(daftar) {
   if (daftar.length <= 1) return daftar;
   const tengah = Math.floor(daftar.length / 2);
@@ -76,25 +48,18 @@ function gabung(kiri, kanan) {
   return hasil;
 }
 
-/* ---------- 3. PENGUKUR WAKTU ----------
-   Satu pencarian terlalu cepat untuk timer browser, jadi fungsinya dijalankan berulang kali,
-   lalu total waktunya dibagi jumlah ulangan.
-   Hasil = MILIDETIK (ms) per satu panggilan.
-   Ada satu putaran pemanasan dulu supaya hasil tidak ikut menghitung waktu pemanasan browser. */
 function ukurWaktu(fungsi, ulang) {
-  for (let i = 0; i < ulang; i++) fungsi();      // pemanasan (tidak diukur)
+  for (let i = 0; i < ulang; i++) fungsi();
   const mulai = performance.now();
   for (let i = 0; i < ulang; i++) fungsi();
   const selesai = performance.now();
-  return (selesai - mulai) / ulang;              // total ms dibagi jumlah ulangan
+  return (selesai - mulai) / ulang;
 }
 
-/* ---------- 4. PENCARI (konteks Strategy) ----------
-   Kode UI cukup memanggil pencari.cari(id) tanpa peduli algoritma apa yang dipakai. */
 class Pencari {
   constructor(dataAsli) {
-    this.dataAsli = dataAsli;            // urutan asli dari file
-    this.dataTerurut = null;             // dibuat saat Binary Search dipakai
+    this.dataAsli = dataAsli;
+    this.dataTerurut = null;
     this.waktuSortMs = 0;
     this.strategi = DAFTAR_ALGORITMA.linear;
   }
